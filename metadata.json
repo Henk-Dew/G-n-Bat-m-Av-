@@ -1,0 +1,6 @@
+{
+  "name": "Günbatımı Avı",
+  "description": "16-bit piksel sanat tarzında, canlı kamera arka planlı, oda koduyla iki kişilik eşleşmeli, silah mağazalı ve çevrimiçi liderlik tablolu retro av simülasyonu.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

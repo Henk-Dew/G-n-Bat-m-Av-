@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public high-score entry for Günbatımı Avı leaderboard.",
+      "type": "object",
+      "properties": {
+        "playerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player who submitted this score."
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Public display nickname shown on the leaderboard."
+        },
+        "score": {
+          "type": "number",
+          "description": "Final match score (bounded integer)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "versus"],
+          "description": "Game mode played."
+        },
+        "durationSec": {
+          "type": "number",
+          "enum": [60, 90, 120],
+          "description": "Match duration in seconds."
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Hit percentage between 0 and 100."
+        },
+        "birdsHit": {
+          "type": "number",
+          "description": "Total valid birds hit during the match."
+        },
+        "penalties": {
+          "type": "number",
+          "description": "Total cats and dogs hit (penalties)."
+        },
+        "topWeapon": {
+          "type": "string",
+          "enum": ["pistol", "shotgun", "carbine", "sniper"],
+          "description": "Primary weapon used during the match."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the score was recorded."
+        }
+      },
+      "required": [
+        "playerUid",
+        "playerName",
+        "score",
+        "mode",
+        "durationSec",
+        "accuracy",
+        "birdsHit",
+        "penalties",
+        "topWeapon",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Publicly readable leaderboard scores submitted by authenticated verified players."
+    }
+  }
+}

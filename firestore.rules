@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'playerUid',
+          'playerName',
+          'score',
+          'mode',
+          'durationSec',
+          'accuracy',
+          'birdsHit',
+          'penalties',
+          'topWeapon',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'playerUid',
+          'playerName',
+          'score',
+          'mode',
+          'durationSec',
+          'accuracy',
+          'birdsHit',
+          'penalties',
+          'topWeapon',
+          'createdAt'
+        ])
+        && data.playerUid is string
+        && data.playerUid.size() >= 1
+        && data.playerUid.size() <= 128
+        && data.playerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.playerUid == request.auth.uid
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 24
+        && data.score is number
+        && data.score >= -50000
+        && data.score <= 500000
+        && data.mode in ['solo', 'versus']
+        && data.durationSec in [60, 90, 120]
+        && data.accuracy is number
+        && data.accuracy >= 0
+        && data.accuracy <= 100
+        && data.birdsHit is number
+        && data.birdsHit >= 0
+        && data.birdsHit <= 5000
+        && data.penalties is number
+        && data.penalties >= 0
+        && data.penalties <= 1000
+        && data.topWeapon in ['pistol', 'revolver', 'shotgun', 'pump_shotgun', 'carbine', 'lever_rifle', 'sniper', 'semi_sniper']
+        && data.createdAt == request.time;
+    }
+
+    match /leaderboard/{entryId} {
+      // Public non-PII leaderboard read access
+      allow get: if isValidId(entryId);
+      allow list: if resource.data.score is number
+        && resource.data.mode in ['solo', 'versus'];
+
+      allow create: if isVerifiedUser()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming());
+
+      // Scores are immutable once submitted to prevent tampering
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(entryId)
+        && existing().playerUid == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,338 @@
+import {
+  DurationSec,
+  InventoryState,
+  PowerUpDef,
+  PowerUpId,
+  SpeciesDef,
+  TargetSpecies,
+  WeaponDef,
+  WeaponId,
+} from '../types';
+
+export const LOGICAL_WIDTH = 480;
+export const LOGICAL_HEIGHT = 270;
+
+export const DURATION_OPTIONS: DurationSec[] = [60, 90, 120];
+
+export const WEAPON_LIST: WeaponDef[] = [
+  {
+    id: 'pistol',
+    name: 'Beretta M92FS',
+    shortName: 'M92FS',
+    category: 'Tabanca',
+    caliber: '9×19mm',
+    description: 'Dengeli yarı otomatik tabanca. Mermisi bittiğinde yedek doldurulabilir.',
+    price: 0,
+    magSize: 8,
+    packSize: 16,
+    packPrice: 60,
+    fireCooldownMs: 205,
+    reloadMs: 740,
+    hitRadiusPx: 14,
+    multiHit: 1,
+    pelletCount: 1,
+    highAltitudeBonus: 1,
+    shake: 2.2,
+    recoil: 6,
+    color: '#cbd5e1',
+  },
+  {
+    id: 'revolver',
+    name: '.357 Magnum Altıpatlar',
+    shortName: 'Magnum',
+    category: 'Tabanca',
+    caliber: '.357 Mag',
+    description: 'Ağır çelik altıpatlar. Güçlü darbe ve yüksek irtifada x1.25 bonus verir.',
+    price: 280,
+    magSize: 6,
+    packSize: 18,
+    packPrice: 95,
+    fireCooldownMs: 290,
+    reloadMs: 1100,
+    hitRadiusPx: 16,
+    multiHit: 1,
+    pelletCount: 1,
+    highAltitudeBonus: 1.25,
+    shake: 4.8,
+    recoil: 10.5,
+    color: '#e2e8f0',
+  },
+  {
+    id: 'shotgun',
+    name: 'Çift Kırma Av Tüfeği',
+    shortName: 'Çift Kırma',
+    category: 'Av Tüfeği',
+    caliber: '12 Kalibre',
+    description: 'Klasik gravürlü kırma. Geniş saçma konisiyle yakın sürüleri indirir.',
+    price: 450,
+    magSize: 2,
+    packSize: 12,
+    packPrice: 120,
+    fireCooldownMs: 360,
+    reloadMs: 1120,
+    hitRadiusPx: 30,
+    multiHit: 3,
+    pelletCount: 8,
+    highAltitudeBonus: 1,
+    shake: 6.5,
+    recoil: 13,
+    color: '#e86a4a',
+  },
+  {
+    id: 'pump_shotgun',
+    name: 'Pompalı Taktik Tüfek',
+    shortName: 'Pompalı',
+    category: 'Av Tüfeği',
+    caliber: '12 Kalibre',
+    description: '6 fişekli hızlı pompalı mekanizma. Geniş saçma ve kesintisiz ateş.',
+    price: 780,
+    magSize: 6,
+    packSize: 18,
+    packPrice: 150,
+    fireCooldownMs: 310,
+    reloadMs: 1280,
+    hitRadiusPx: 28,
+    multiHit: 3,
+    pelletCount: 7,
+    highAltitudeBonus: 1.05,
+    shake: 6.2,
+    recoil: 12.5,
+    color: '#fb923c',
+  },
+  {
+    id: 'carbine',
+    name: 'Hızlı Av Karabinası',
+    shortName: 'Karabina',
+    category: 'Karabina',
+    caliber: '.223 Rem',
+    description: 'Seri atış temposu ve geniş şarjör ile yüksek kombo serileri sağlar.',
+    price: 950,
+    magSize: 12,
+    packSize: 24,
+    packPrice: 160,
+    fireCooldownMs: 115,
+    reloadMs: 920,
+    hitRadiusPx: 16,
+    multiHit: 1,
+    pelletCount: 1,
+    highAltitudeBonus: 1.15,
+    shake: 3.1,
+    recoil: 7,
+    color: '#f6b23e',
+  },
+  {
+    id: 'lever_rifle',
+    name: 'Winchester Levye Tüfeği',
+    shortName: 'Levye',
+    category: 'Karabina',
+    caliber: '.30-30 Win',
+    description: 'Pirinç gövdeli klasik levye tüfeği. Yüksek irtifada x1.40 bonus puan verir.',
+    price: 1280,
+    magSize: 8,
+    packSize: 20,
+    packPrice: 175,
+    fireCooldownMs: 225,
+    reloadMs: 1080,
+    hitRadiusPx: 17,
+    multiHit: 1,
+    pelletCount: 1,
+    highAltitudeBonus: 1.4,
+    shake: 4.5,
+    recoil: 9.5,
+    color: '#fbbf24',
+  },
+  {
+    id: 'sniper',
+    name: 'Dürbünlü Av Tüfeği',
+    shortName: 'Dürbünlü',
+    category: 'Keskin Nişancı',
+    caliber: '.308 Win',
+    description: 'Kurmalı hassas tüfek. Yüksek irtifadaki kuşlara ve Sarı Asma\'ya x1.75 bonus verir.',
+    price: 1600,
+    magSize: 4,
+    packSize: 10,
+    packPrice: 200,
+    fireCooldownMs: 500,
+    reloadMs: 1320,
+    hitRadiusPx: 18,
+    multiHit: 1,
+    pelletCount: 1,
+    highAltitudeBonus: 1.75,
+    shake: 7.5,
+    recoil: 16,
+    color: '#34d399',
+  },
+  {
+    id: 'semi_sniper',
+    name: 'Yarı Oto Keskin Nişancı',
+    shortName: 'DMR Nişancı',
+    category: 'Keskin Nişancı',
+    caliber: '7.62 NATO',
+    description: 'Taktik dürbünlü yarı otomatik DMR. Seri atış ve x1.65 irtifa bonusu sunar.',
+    price: 2350,
+    magSize: 8,
+    packSize: 16,
+    packPrice: 240,
+    fireCooldownMs: 265,
+    reloadMs: 1240,
+    hitRadiusPx: 19,
+    multiHit: 1,
+    pelletCount: 1,
+    highAltitudeBonus: 1.65,
+    shake: 5.8,
+    recoil: 13,
+    color: '#2dd4bf',
+  },
+];
+
+export const WEAPON_MAP: Record<WeaponId, WeaponDef> = WEAPON_LIST.reduce(
+  (acc, weapon) => {
+    acc[weapon.id] = weapon;
+    return acc;
+  },
+  {} as Record<WeaponId, WeaponDef>
+);
+
+export const WEAPON_IDS: WeaponId[] = WEAPON_LIST.map((w) => w.id);
+
+export const SPECIES_LIST: SpeciesDef[] = [
+  {
+    id: 'duck',
+    name: 'Ördek',
+    points: 100,
+    creditReward: 28,
+    speedMin: 62,
+    speedMax: 98,
+    width: 24,
+    height: 16,
+    weight: 38,
+    color: '#34d399',
+  },
+  {
+    id: 'partridge',
+    name: 'Keklik',
+    points: 150,
+    creditReward: 42,
+    speedMin: 76,
+    speedMax: 118,
+    width: 22,
+    height: 16,
+    weight: 28,
+    color: '#f6b23e',
+  },
+  {
+    id: 'hawk',
+    name: 'Atmaca',
+    points: 250,
+    creditReward: 70,
+    speedMin: 102,
+    speedMax: 154,
+    width: 30,
+    height: 18,
+    weight: 16,
+    color: '#e86a4a',
+  },
+  {
+    id: 'golden',
+    name: 'Sarı Asma',
+    points: 400,
+    creditReward: 120,
+    speedMin: 118,
+    speedMax: 172,
+    width: 22,
+    height: 16,
+    weight: 7,
+    color: '#fde047',
+  },
+  {
+    id: 'endangered_blue',
+    name: 'Mavi Turna',
+    points: -250,
+    creditReward: 0,
+    isProtected: true,
+    speedMin: 24,
+    speedMax: 34,
+    width: 28,
+    height: 20,
+    weight: 6,
+    color: '#7dd3fc',
+  },
+  {
+    id: 'endangered_rose',
+    name: 'Flamingo',
+    points: -350,
+    creditReward: 0,
+    isProtected: true,
+    speedMin: 22,
+    speedMax: 32,
+    width: 30,
+    height: 22,
+    weight: 5,
+    color: '#f9a8d4',
+  },
+];
+
+export const SPECIES_MAP: Record<TargetSpecies, SpeciesDef> = SPECIES_LIST.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<TargetSpecies, SpeciesDef>
+);
+
+export const POWER_UP_LIST: PowerUpDef[] = [
+  {
+    id: 'focus',
+    name: 'Dürbün Odağı',
+    shortName: 'Odak',
+    description: 'Nişan sarsıntısını ve geri tepmeyi azaltır, kuşları yavaşlatır.',
+    price: 200,
+    durationSec: 8,
+    keyHint: 'Q',
+    color: '#38bdf8',
+  },
+  {
+    id: 'eagle',
+    name: 'Kartal Gözü',
+    shortName: 'Kartal',
+    description: 'Av kuşlarını öne çıkarır, koruma altındaki türleri kırmızı uyarıyla işaretler.',
+    price: 220,
+    durationSec: 8,
+    keyHint: 'E',
+    color: '#f59e0b',
+  },
+];
+
+export const POWER_UP_MAP: Record<PowerUpId, PowerUpDef> = POWER_UP_LIST.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<PowerUpId, PowerUpDef>
+);
+
+export const DEFAULT_INVENTORY: InventoryState = {
+  credits: 300,
+  ownedWeapons: ['pistol'],
+  ammoReserve: {
+    pistol: 48,
+    revolver: 0,
+    shotgun: 0,
+    pump_shotgun: 0,
+    carbine: 0,
+    lever_rifle: 0,
+    sniper: 0,
+    semi_sniper: 0,
+  },
+  equippedWeapon: 'pistol',
+  powerUps: {
+    focus: 2,
+    eagle: 2,
+  },
+};
+
+export const INVENTORY_STORAGE_KEY = 'gunbatimi_avi_inventory_v1';
+export const NICKNAME_STORAGE_KEY = 'gunbatimi_avi_nickname_v1';
+export const MUTE_STORAGE_KEY = 'gunbatimi_avi_muted_v1';
+export const QUESTS_STORAGE_KEY = 'gunbatimi_avi_quests_v1';
+export const CAREER_STORAGE_KEY = 'gunbatimi_avi_career_v1';
